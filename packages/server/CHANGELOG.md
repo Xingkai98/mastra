@@ -1,5 +1,14 @@
 # @mastra/server
 
+## 1.51.0-alpha.5
+
+### Patch Changes
+
+- Fixed streamed agent-controller error events losing their message: Error instances are now flattened before serialization so clients see the real failure reason instead of a generic "Error". ([#19258](https://github.com/mastra-ai/mastra/pull/19258))
+
+- Updated dependencies:
+  - @mastra/core@1.51.0-alpha.5
+
 ## 1.51.0-alpha.4
 
 ### Patch Changes

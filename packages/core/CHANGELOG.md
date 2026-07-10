@@ -1,5 +1,7 @@
 # @mastra/core
 
+## 1.51.0-alpha.5
+
 ## 1.51.0-alpha.4
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # mastra
 
+## 1.19.0-alpha.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @mastra/deployer@1.51.0-alpha.5
+  - @mastra/core@1.51.0-alpha.5
+
 ## 1.19.0-alpha.4
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @mastra/hono
 
+## 1.5.7-alpha.5
+
+### Patch Changes
+
+- Updated dependencies [[`615783e`](https://github.com/mastra-ai/mastra/commit/615783ef8e27d7689faae84fc60709d4e423d4c9)]:
+  - @mastra/server@1.51.0-alpha.5
+  - @mastra/core@1.51.0-alpha.5
+
 ## 1.5.7-alpha.4
 
 ### Patch Changes

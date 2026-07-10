@@ -1,5 +1,13 @@
 # @mastra/temporal
 
+## 0.2.7-alpha.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @mastra/deployer@1.51.0-alpha.5
+  - @mastra/core@1.51.0-alpha.5
+
 ## 0.2.7-alpha.4
 
 ### Patch Changes
