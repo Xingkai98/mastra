@@ -244,6 +244,7 @@ export class OpenAISchemaCompatLayer extends SchemaCompatLayer {
     // OpenAI strict mode requires this on every object-type node, even without properties.
     if (isObjectSchema(schema)) {
       schema.additionalProperties = false;
+      delete schema['propertyNames'];
 
       if (schema.properties) {
         for (const key of Object.keys(schema.properties)) {
