@@ -724,6 +724,67 @@ describe('ensureAllPropertiesRequired', () => {
     expect(result.required).not.toContain('optional');
   });
 
+  describe('nullable fields produce type arrays not anyOf', () => {
+    it('should convert nullable string to type array, not anyOf', () => {
+      const schema = z.object({
+        name: z.string(),
+        email: z.string().nullable(),
+      });
+
+      const result = zodToJsonSchema(schema);
+
+      expect(result.properties).toHaveProperty('email');
+      const emailSchema = result.properties!.email as any;
+      // Should NOT have anyOf — fixAnyOfNullable converts it to type array
+      expect(emailSchema.anyOf).toBeUndefined();
+      // Should have type: ["string", "null"] instead
+      expect(emailSchema.type).toBeDefined();
+    });
+
+    it('should convert nullish field to type array, not anyOf', () => {
+      const schema = z.object({
+        name: z.string(),
+        nickname: z.string().nullish(),
+      });
+
+      const result = zodToJsonSchema(schema);
+
+      expect(result.properties).toHaveProperty('nickname');
+      const nicknameSchema = result.properties!.nickname as any;
+      expect(nicknameSchema.anyOf).toBeUndefined();
+      expect(nicknameSchema.type).toBeDefined();
+    });
+
+    it('should handle optional + nullable combination without anyOf', () => {
+      const schema = z.object({
+        name: z.string(),
+        bio: z.string().nullable().optional(),
+      });
+
+      const result = zodToJsonSchema(schema);
+
+      expect(result.properties).toHaveProperty('bio');
+      const bioSchema = result.properties!.bio as any;
+      expect(bioSchema.anyOf).toBeUndefined();
+    });
+
+    it('should recursively fix nested nullable fields', () => {
+      const schema = z.object({
+        user: z.object({
+          name: z.string(),
+          phone: z.string().nullable(),
+        }),
+      });
+
+      const result = zodToJsonSchema(schema);
+
+      const userSchema = result.properties!.user as any;
+      expect(userSchema.properties).toHaveProperty('phone');
+      const phoneSchema = userSchema.properties.phone;
+      expect(phoneSchema.anyOf).toBeUndefined();
+    });
+  });
+
   describe.runIf(isZodV4)('transforms (io: input)', () => {
     it('describes the pre-transform input shape for transformed fields', () => {
       const schema = z.object({

@@ -316,9 +316,15 @@ export function zodToJsonSchema(
     return fixAnyOfNullable(jsonSchema);
   } else {
     // Zod v3 path - use the original converter
-    return zodToJsonSchemaOriginal(zodSchema as ZodSchemaV3, {
+    const jsonSchema = zodToJsonSchemaOriginal(zodSchema as ZodSchemaV3, {
       $refStrategy: strategy,
       target,
     }) as JSONSchema7;
+
+    // Fix anyOf patterns for nullable fields - required for OpenAI compatibility.
+    // The v4 path applies this fix via fixAnyOfNullable; the v3 path must do the same
+    // so that nullable/optional fields produce type: [X, "null"] instead of
+    // anyOf: [{type: X}, {type: "null"}] which OpenAI strict mode rejects.
+    return fixAnyOfNullable(jsonSchema);
   }
 }
