@@ -734,8 +734,10 @@ describe('MastraMCPClient - no outputSchema', () => {
 
 describe('MastraMCPClient - outputSchema with structuredContent', () => {
   // When a tool has an outputSchema and returns structuredContent, the
-  // structuredContent is returned directly. We don't pass outputSchema to
-  // createTool so there's no Zod stripping — the MCP SDK validates via AJV.
+  // full CallToolResult envelope is returned — preserving both the
+  // human-readable content text (for the LLM) and structuredContent (for
+  // output validation). We don't pass outputSchema to createTool so there's
+  // no Zod stripping — the MCP SDK validates via AJV.
   let testServer: {
     httpServer: HttpServer;
     mcpServer: McpServer;
@@ -760,7 +762,7 @@ describe('MastraMCPClient - outputSchema with structuredContent', () => {
     testServer?.httpServer.close();
   });
 
-  it('should return structuredContent directly, preserving all fields', async () => {
+  it('should return the full CallToolResult envelope with both content and structuredContent', async () => {
     const sdkClient = (client as any).client as Client;
 
     vi.spyOn(sdkClient, 'listTools').mockResolvedValue({
@@ -794,11 +796,13 @@ describe('MastraMCPClient - outputSchema with structuredContent', () => {
       tool: 'microsoft_calendar_search',
     };
 
-    vi.spyOn(sdkClient, 'callTool').mockResolvedValue({
+    const callToolResult = {
       structuredContent: fullResult,
-      content: [{ type: 'text', text: JSON.stringify(fullResult) }],
+      content: [{ type: 'text' as const, text: JSON.stringify(fullResult) }],
       isError: false,
-    });
+    };
+
+    vi.spyOn(sdkClient, 'callTool').mockResolvedValue(callToolResult);
 
     const tools = await client.tools();
     const tool = tools['calendar_search'];
@@ -807,11 +811,12 @@ describe('MastraMCPClient - outputSchema with structuredContent', () => {
       enddate: '2026-02-27T23:59:59Z',
     });
 
-    // structuredContent is returned directly — all fields preserved
-    expect(result).toEqual(fullResult);
+    // Full CallToolResult envelope is returned — both content (LLM-readable)
+    // and structuredContent (for output validation) are preserved
+    expect(result).toEqual(callToolResult);
   });
 
-  it('should return structuredContent even with generic object outputSchema', async () => {
+  it('should return the full envelope even with generic object outputSchema', async () => {
     const sdkClient = (client as any).client as Client;
 
     vi.spyOn(sdkClient, 'listTools').mockResolvedValue({
@@ -832,17 +837,20 @@ describe('MastraMCPClient - outputSchema with structuredContent', () => {
 
     const fullResult = { data: 'hello', count: 42 };
 
-    vi.spyOn(sdkClient, 'callTool').mockResolvedValue({
+    const callToolResult = {
       structuredContent: fullResult,
-      content: [{ type: 'text', text: JSON.stringify(fullResult) }],
+      content: [{ type: 'text' as const, text: JSON.stringify(fullResult) }],
       isError: false,
-    });
+    };
+
+    vi.spyOn(sdkClient, 'callTool').mockResolvedValue(callToolResult);
 
     const tools = await client.tools();
     const tool = tools['generic_tool'];
     const result = await tool.execute?.({ query: 'test' });
 
-    expect(result).toEqual(fullResult);
+    // Full CallToolResult envelope is returned
+    expect(result).toEqual(callToolResult);
   });
 });
 
