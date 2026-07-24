@@ -1148,12 +1148,9 @@ export class InternalMastraMCPClient extends MastraBase {
 
                 this.log('debug', `Tool executed successfully: ${tool.name}`);
 
-                // When a tool has an outputSchema, return the structuredContent directly
-                // so that output validation works correctly
-                if (res.structuredContent !== undefined) {
-                  return res.structuredContent;
-                }
-
+                // Return the full CallToolResult so the LLM receives the
+                // human-readable content text. structuredContent (when present)
+                // is preserved on the result object for output validation.
                 return res;
               };
 
